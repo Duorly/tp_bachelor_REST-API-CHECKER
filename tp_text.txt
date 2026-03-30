@@ -1,0 +1,350 @@
+TP : Conception d'une API REST
+Bancaire avec Spring Boot
+
+🎯 Objectifs du TP
+
+Ce TP vise à évaluer votre capacité à concevoir et implémenter une API RESTful robuste en
+utilisant le framework Spring Boot (Java 17 minimum).
+Vous allez simuler le système d'information simplifié d'une banque. Le respect strict des
+spécifications (URL, verbes HTTP, formats d'entrée/sortie et codes de retour) est primordial :
+votre travail sera évalué automatiquement par une application Front-End pré-développée qui
+consommera votre API.
+Durée allouée : 3 heures.
+
+🛠️ Prérequis et Architecture
+
+●​ Technologies exigées : Java 17 (ou supérieur), Spring Boot (Spring Web, Spring
+Data JPA).
+●​ Base de données : Base de données en mémoire (H2) pour faciliter le déploiement
+et l'évaluation.
+●​ Architecture : Respectez l'architecture en couches standard (Contrôleur -> Service
+-> Repository -> Entité).
+
+📦 Étape 1 : Modélisation des Données
+
+Vous devez gérer une seule ressource principale pour ce TP : le Compte Bancaire.
+Votre entité représentant le compte doit contenir les informations minimales suivantes :
+●​ Un identifiant unique (généré automatiquement par la base de données).
+●​ Le nom du titulaire du compte (chaîne de caractères).
+●​ Le solde actuel du compte (nombre décimal).
+
+🚀 Étape 2 : Spécifications de l'API (Le Contrat REST)
+
+Votre API doit exposer les points de terminaison (endpoints) suivants. Le préfixe global de
+votre API doit être /api.
+
+1. Créer un nouveau compte bancaire
+●​ URL : /api/comptes
+●​ Méthode HTTP : POST
+
+●​ Format de la requête (JSON) : Un objet contenant le nom du titulaire et le solde
+initial (ex: titulaire, soldeInitial).
+●​ Règles de gestion : Le solde initial ne peut pas être négatif. Le nom du titulaire ne
+doit pas être vide.
+●​ Codes HTTP attendus :
+○​ 201 Created : Si le compte a été créé avec succès. Retourne l'objet du
+compte créé avec son identifiant généré.
+○​ 400 Bad Request : Si les données d'entrée sont invalides (solde négatif, nom
+vide).
+
+2. Lister tous les comptes
+●​ URL : /api/comptes
+●​ Méthode HTTP : GET
+●​ Codes HTTP attendus :
+○​ 200 OK : Retourne un tableau JSON contenant la liste de tous les comptes
+existants.
+
+3. Consulter un compte spécifique
+●​ URL : /api/comptes/{id}
+●​ Méthode HTTP : GET
+●​ Codes HTTP attendus :
+○​ 200 OK : Retourne l'objet JSON du compte correspondant à l'identifiant.
+○​ 404 Not Found : Si aucun compte ne correspond à l'identifiant fourni.
+
+4. Effectuer un dépôt d'argent
+●​ URL : /api/comptes/{id}/depot
+●​ Méthode HTTP : POST (ou PUT/PATCH)
+●​ Format de la requête (JSON) : Un objet contenant uniquement le montant à
+déposer (ex: montant).
+●​ Règles de gestion : Le montant du dépôt doit être strictement supérieur à zéro.
+●​ Codes HTTP attendus :
+○​ 200 OK : Si le dépôt est réussi. Retourne l'objet JSON du compte mis à jour.
+○​ 400 Bad Request : Si le montant est inférieur ou égal à zéro.
+○​ 404 Not Found : Si le compte n'existe pas.
+
+5. Effectuer un retrait d'argent
+●​ URL : /api/comptes/{id}/retrait
+●​ Méthode HTTP : POST (ou PUT/PATCH)
+●​ Format de la requête (JSON) : Un objet contenant uniquement le montant à retirer
+(ex: montant).
+●​ Règles de gestion : Le montant doit être supérieur à zéro. Le compte ne doit pas
+tomber à découvert (le solde final doit être supérieur ou égal à zéro).
+●​ Codes HTTP attendus :
+○​ 200 OK : Si le retrait est réussi. Retourne l'objet JSON du compte mis à jour.
+○​ 400 Bad Request : Si le montant est invalide ou si les fonds sont insuffisants.
+○​ 404 Not Found : Si le compte n'existe pas.
+
+6. Effectuer un virement entre deux comptes
+●​ URL : /api/comptes/virement
+●​ Méthode HTTP : POST
+●​ Format de la requête (JSON) : Un objet contenant l'identifiant du compte source,
+l'identifiant du compte de destination, et le montant à transférer (ex: compteSourceId,
+compteDestinationId, montant).
+●​ Règles de gestion : Le compte source doit avoir les fonds nécessaires. Les deux
+comptes doivent exister. Le montant doit être supérieur à zéro. L'opération doit être
+transactionnelle (si l'ajout échoue, le retrait doit être annulé).
+●​ Codes HTTP attendus :
+○​ 200 OK : Si le virement est réussi. Retourne un message de confirmation
+simple.
+○​ 400 Bad Request : Si le montant est invalide, si les fonds sont insuffisants sur
+le compte source, ou si le compte source et de destination sont identiques.
+○​ 404 Not Found : Si l'un des deux comptes (ou les deux) n'existe pas.
+
+⚠️ Consignes de rendu et Conseils
+
+1.​ Concentrez-vous sur le métier : Ne perdez pas de temps sur la sécurité (Spring
+Security n'est pas demandé) ou sur une base de données complexe. H2 fait
+parfaitement l'affaire.
+2.​ Gestion des erreurs : Une attention particulière sera portée sur la pertinence de vos
+codes de retour HTTP (400, 404, 200, 201). Utilisez @RestControllerAdvice ou
+lancez des exceptions adaptées avec @ResponseStatus.
+3.​ Livrable : Vous devrez fournir une archive zip de votre projet Spring Boot (en
+excluant les dossiers target ou .gradle) contenant votre code source et votre fichier
+pom.xml ou build.gradle.
+
+🚀 Étape 2 : Spécifications de l'API (Le Contrat REST)
+Votre API doit exposer les points de terminaison (endpoints) suivants. Le préfixe global de
+votre API doit être /api.
+
+1. Créer un nouveau compte bancaire
+●​ URL : /api/comptes
+●​ Méthode HTTP : POST
+Format de la requête attendu (JSON) :​
+JSON​
+{
+"titulaire": "Jean Dupont",
+"soldeInitial": 150.50
+}
+●​ Règles de gestion : Le soldeInitial ne peut pas être négatif. Le titulaire ne doit pas
+être vide.
+●​ Codes HTTP et Réponses attendues :
+201 Created : Si le compte a été créé avec succès.
+​
+Format de réponse attendu :
+​
+JSON​
+{
+"id": 1,
+"titulaire": "Jean Dupont",
+"solde": 150.50
+}
+●​ 400 Bad Request : Si les données d'entrée sont invalides (solde négatif, nom vide).
+
+2. Lister tous les comptes
+●​ URL : /api/comptes
+●​ Méthode HTTP : GET
+●​ Codes HTTP et Réponses attendues :
+
+200 OK : Retourne un tableau JSON contenant la liste de tous les comptes.​
+Format de réponse attendu :​
+JSON​
+[
+{
+"id": 1,
+"titulaire": "Jean Dupont",
+"solde": 150.50
+},
+{
+"id": 2,
+"titulaire": "Alice Martin",
+"solde": 300.00
+}
+]
+
+3. Consulter un compte spécifique
+●​ URL : /api/comptes/{id}
+●​ Méthode HTTP : GET
+●​ Codes HTTP et Réponses attendues :
+200 OK : Retourne l'objet du compte demandé.​
+Format de réponse attendu :
+​
+JSON​
+{
+"id": 1,
+"titulaire": "Jean Dupont",
+"solde": 150.50
+}
+●​ 404 Not Found : Si aucun compte ne correspond à l'identifiant.
+
+4. Effectuer un dépôt d'argent
+●​ URL : /api/comptes/{id}/depot
+●​ Méthode HTTP : POST (ou PUT/PATCH)
+Format de la requête attendu (JSON) :​
+JSON​
+{
+"montant": 50.00
+}
+●​
+●​ Règles de gestion : Le montant doit être strictement supérieur à zéro.
+●​ Codes HTTP et Réponses attendues :
+200 OK : Si le dépôt est réussi. Retourne le compte mis à jour.​
+Format de réponse attendu :
+​
+JSON​
+{
+"id": 1,
+"titulaire": "Jean Dupont",
+"solde": 200.50
+}
+●​ 400 Bad Request : Si le montant est inférieur ou égal à zéro.
+●​ 404 Not Found : Si le compte n'existe pas.
+
+5. Effectuer un retrait d'argent
+●​ URL : /api/comptes/{id}/retrait
+●​ Méthode HTTP : POST (ou PUT/PATCH)
+Format de la requête attendu (JSON) :​
+JSON​
+{
+"montant": 20.00
+}
+
+●​ Règles de gestion : Le montant doit être supérieur à zéro. Le compte ne doit pas
+tomber à découvert (le solde final doit être > 0$).
+●​ Codes HTTP et Réponses attendues :
+200 OK : Si le retrait est réussi. Retourne le compte mis à jour.​
+Format de réponse attendu :
+​
+JSON​
+{
+"id": 1,
+"titulaire": "Jean Dupont",
+"solde": 180.50
+}
+●​ 400 Bad Request : Si le montant est invalide ou si les fonds sont insuffisants.
+●​ 404 Not Found : Si le compte n'existe pas.
+
+6. Effectuer un virement entre deux comptes
+●​ URL : /api/comptes/virement
+●​ Méthode HTTP : POST
+Format de la requête attendu (JSON) :​
+JSON​
+{
+"compteSourceId": 1,
+"compteDestinationId": 2,
+"montant": 30.00
+}
+●​ Règles de gestion : Le compte source doit avoir les fonds nécessaires. Les deux
+comptes doivent exister. Le montant doit être $> 0$.
+●​ Codes HTTP et Réponses attendues :
+200 OK : Si le virement est réussi.​
+Format de réponse attendu :​
+JSON​
+{
+"message": "Virement effectué avec succès"
+}
+
+●​ 400 Bad Request : Si le montant est invalide, les fonds insuffisants, ou si source =
+destination.
+●​ 404 Not Found : Si l'un des comptes n'existe pas.
+
+🌐 Étape 3 : Configuration CORS (Cross-Origin
+Resource Sharing)
+
+L'application Front-End qui servira à évaluer votre travail s'exécutera sur un port différent de
+celui de votre API Spring Boot (par exemple, le front-end tournera sur http://localhost:3000
+ou 4200, tandis que votre API sera sur http://localhost:8080).
+Par défaut, les navigateurs web bloquent les requêtes HTTP entre des origines (ports ou
+domaines) différentes. Pour que le test fonctionne, vous devez impérativement configurer
+les CORS côté serveur.
+Consignes pour la configuration CORS :
+●​ Origines autorisées : Vous devez autoriser les requêtes provenant de n'importe
+quelle origine locale (ou toutes les origines * pour simplifier le cadre du TP).
+●​ Méthodes HTTP autorisées : Assurez-vous d'autoriser spécifiquement les verbes
+que vous utilisez (GET, POST, PUT, PATCH, OPTIONS). La méthode OPTIONS
+(pre-flight request) est cruciale pour que le navigateur valide les permissions avant
+d'envoyer la vraie requête.
+●​ Mise en œuvre : Vous avez le choix de l'implémentation. Vous pouvez utiliser une
+annotation spécifique directement sur vos classes de contrôleurs REST, ou bien
+créer une classe de configuration globale dans Spring Boot dédiée à la sécurité web.
+
+Critère
+d'évaluation
+
+Description des attentes
+
+Points
+
+1. Initialisation &
+Architecture
+
+Projet Spring Boot compilant (Java 17 minimum), base de données H2
+correctement configurée en mémoire. Respect de l'architecture en couches
+(Controller, Service, Repository, Entity).
+
+2 pts
+
+2. Modélisation
+des Données
+
+Entité Compte correctement créée avec JPA, identifiant auto-généré, types
+de données appropriés pour le solde et le titulaire.
+
+2 pts
+
+3. Routage et
+Méthodes HTTP
+
+Respect strict des chemins d'URL demandés (ex: /api/comptes/...) et
+utilisation des bons verbes HTTP (GET, POST) pour chaque endpoint.
+
+3 pts
+
+4. Respect du
+Contrat JSON
+
+Les noms des clés dans les requêtes entrantes et les réponses sortantes
+correspondent exactement aux spécifications (ex: compteSourceId,
+soldeInitial). Indispensable pour la validation Front-End.
+
+4 pts
+
+5. Logique Métier
+
+Les calculs de solde sont justes. Les vérifications sont opérantes : pas de
+solde initial négatif, pas de retrait si fonds insuffisants, virement traitant
+correctement les deux comptes.
+
+4 pts
+
+6. Codes de
+Retour HTTP
+
+L'API ne renvoie pas systématiquement "200 OK". Utilisation pertinente des
+codes 201 Created(création), 400 Bad Request (erreur de saisie/métier) et
+404 Not Found (compte inexistant).
+
+3 pts
+
+7. Configuration
+CORS
+
+La politique CORS est configurée (globalement ou via annotations) et
+permet au Front-End de consommer l'API sans erreur réseau de type
+Preflight.
+
+1 pt
+
+8. Qualité du
+Code
+
+Lisibilité, nommage clair des variables/méthodes en anglais ou en français
+cohérent, pas de logique métier complexe directement dans le contrôleur
+(déléguée au Service).
+
+1 pt
+
+Total
+
+20 pts
+
+
