@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react'
+import AutoTest from './AutoTest.jsx'
 
 // ─── API helper ──────────────────────────────────────────────────────────────
 
@@ -571,6 +572,7 @@ const TABS = [
   { key: 'retrait',    label: 'POST /retrait',        group: 'tp1' },
   { key: 'virement',   label: 'POST /virement',       group: 'tp1' },
   { key: 'operations', label: 'GET /operations',      group: 'tp2' },
+  { key: 'autotest',   label: '▶ Tests auto',          group: 'e2e' },
 ]
 
 // ─── App ───────────────────────────────────────────────────────────────────────
@@ -626,6 +628,16 @@ export default function App() {
             {tab.label}
           </button>
         ))}
+        <span className="tab-group-label e2e">E2E</span>
+        {TABS.filter(t => t.group === 'e2e').map(tab => (
+          <button
+            key={tab.key}
+            className={`tab-btn e2e-tab ${activeTab === tab.key ? 'active' : ''}`}
+            onClick={() => setActiveTab(tab.key)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <div className="main-grid">
@@ -636,6 +648,7 @@ export default function App() {
         {activeTab === 'retrait'    && <Retrait        baseUrl={baseUrl} />}
         {activeTab === 'virement'   && <Virement       baseUrl={baseUrl} />}
         {activeTab === 'operations' && <Operations     baseUrl={baseUrl} />}
+        {activeTab === 'autotest'   && <AutoTest       baseUrl={baseUrl} />}
       </div>
     </div>
   )
